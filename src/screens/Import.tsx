@@ -42,7 +42,7 @@ export default function Import({ papers, results, onPapers, onOpen, onViewResult
         <div className="brand"><span className="mark">✓</span> Mock<span className="dim">Test</span></div>
       </header>
 
-      <main className="import">
+      <main className="import" style={{ paddingBottom: '4rem' }}>
         <section className="col-main">
           <h1>Paste a paper</h1>
           <p className="lead">Generate questions in ChatGPT with the prompt on the right, paste the JSON here, and you're in an exam-style test.</p>
@@ -149,12 +149,18 @@ export default function Import({ papers, results, onPapers, onOpen, onViewResult
       )}
 
       <footer style={{
+        position: 'fixed',
+        bottom: 0,
+        left: 0,
+        right: 0,
         textAlign: 'center',
-        padding: '2rem 1rem',
-        fontSize: '0.875rem',
+        padding: '0.75rem 1rem',
+        fontSize: '0.8rem',
         color: '#6b7280',
+        background: 'rgba(255, 255, 255, 0.95)',
+        backdropFilter: 'blur(8px)',
         borderTop: '1px solid #e5e7eb',
-        marginTop: '3rem'
+        zIndex: 10
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
           <span>💬</span>
