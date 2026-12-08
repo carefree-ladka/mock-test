@@ -147,6 +147,32 @@ export default function Import({ papers, results, onPapers, onOpen, onViewResult
           ))}
         </section>
       )}
+
+      <footer style={{
+        textAlign: 'center',
+        padding: '2rem 1rem',
+        fontSize: '0.875rem',
+        color: '#6b7280',
+        borderTop: '1px solid #e5e7eb',
+        marginTop: '3rem'
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <span>💬</span>
+          <span>Questions or feedback?</span>
+          <a
+            href="mailto:impawankum@gmail.com?subject=MockTest Feedback"
+            style={{
+              color: '#3b82f6',
+              textDecoration: 'none',
+              fontWeight: '500'
+            }}
+            onMouseOver={(e) => e.currentTarget.style.textDecoration = 'underline'}
+            onMouseOut={(e) => e.currentTarget.style.textDecoration = 'none'}
+          >
+            impawankum@gmail.com
+          </a>
+        </div>
+      </footer>
     </div>
   );
 }
