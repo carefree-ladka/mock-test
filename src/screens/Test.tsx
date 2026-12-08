@@ -33,6 +33,10 @@ export default function Test({ paper, attempt, onAttempt, onSubmit }: Props) {
   const submit = useCallback(() => {
     if (submitted.current) return;
     submitted.current = true;
+    // Exit fullscreen when submitting
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch((err) => console.warn("Could not exit fullscreen:", err));
+    }
     onSubmit(aRef.current);
   }, [onSubmit]);
 

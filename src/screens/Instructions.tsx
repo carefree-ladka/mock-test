@@ -16,6 +16,19 @@ export default function Instructions({ paper, onBack, onChange, onStart }: Props
   const total = paper.questions.length;
   const sections = Array.from(new Set(paper.questions.map((q) => q.section).filter(Boolean)));
 
+  const handleStart = async () => {
+    // Request fullscreen
+    try {
+      if (document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch (err) {
+      console.warn("Could not enter fullscreen:", err);
+    }
+    // Start the test regardless of fullscreen success
+    onStart(paper);
+  };
+
   return (
     <div className="page narrow">
       <header className="top">
@@ -72,7 +85,7 @@ export default function Instructions({ paper, onBack, onChange, onStart }: Props
           </label>
           <div className="foot">
             <button className="btn" onClick={() => setStep(0)}>Previous</button>
-            <button className="btn primary" disabled={!agree} onClick={() => onStart(paper)}>I am ready to begin</button>
+            <button className="btn primary" disabled={!agree} onClick={handleStart}>I am ready to begin</button>
           </div>
         </main>
       )}
