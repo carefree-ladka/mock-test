@@ -24,6 +24,8 @@ export default function Test({ paper, attempt, onAttempt, onSubmit }: Props) {
   const [confirming, setConfirming] = useState(false);
   const [showPalette, setShowPalette] = useState(false);
   const [zoom, setZoom] = useState(1);
+  const [showWarning, setShowWarning] = useState(false);
+  const [warningCount, setWarningCount] = useState(0);
   const submitted = useRef(false);
   const aRef = useRef(a);
   aRef.current = a;
@@ -95,6 +97,14 @@ export default function Test({ paper, attempt, onAttempt, onSubmit }: Props) {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
+
+      // Prevent ESC from exiting fullscreen during test
+      if (e.key === "Escape" && document.fullscreenElement) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+
       if (confirming) return;
       const q = paper.questions[aRef.current.current];
       const k = e.key.toLowerCase();
@@ -105,9 +115,41 @@ export default function Test({ paper, attempt, onAttempt, onSubmit }: Props) {
       else if (e.key === "ArrowRight") goTo(aRef.current.current + 1);
       else if (e.key === "ArrowLeft") goTo(aRef.current.current - 1);
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true); // Use capture phase to intercept ESC early
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [paper, saveAndNext, goTo, confirming]);
+
+  // Detect tab switching, minimizing, or fullscreen exit
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden && !submitted.current) {
+        setWarningCount((c) => c + 1);
+        setShowWarning(true);
+      }
+    };
+
+    const handleFullscreenChange = () => {
+      // If fullscreen was exited (not by us during submit)
+      if (!document.fullscreenElement && !submitted.current) {
+        setWarningCount((c) => c + 1);
+        setShowWarning(true);
+        // Try to re-enter fullscreen
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch((err) => {
+            console.warn("Could not re-enter fullscreen:", err);
+          });
+        }
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+    };
+  }, []);
 
   const q = paper.questions[a.current];
   const answered = a.answers.filter((x) => x !== null).length;
@@ -215,6 +257,28 @@ export default function Test({ paper, attempt, onAttempt, onSubmit }: Props) {
             <div className="row end">
               <button className="btn" onClick={() => setConfirming(false)}>Cancel</button>
               <button className="btn dark" onClick={submit}>Submit now</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showWarning && (
+        <div className="modal-bg" onClick={() => setShowWarning(false)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <h2>⚠️ Warning</h2>
+            <p className="msg warn">
+              You have switched tabs, minimized the browser, or exited fullscreen mode.
+              This action has been recorded.
+            </p>
+            <p>
+              <b>Warning count: {warningCount}</b>
+            </p>
+            <p style={{ fontSize: "0.9em", color: "#666" }}>
+              Please stay in fullscreen mode and do not switch tabs during the exam.
+              Multiple violations may result in test termination.
+            </p>
+            <div className="row end">
+              <button className="btn primary" onClick={() => setShowWarning(false)}>I Understand</button>
             </div>
           </div>
         </div>
