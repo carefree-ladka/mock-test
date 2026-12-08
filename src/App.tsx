@@ -80,6 +80,10 @@ export default function App() {
           setResults(next);
           saveResults(next);
         }}
+        onClearAllResults={() => {
+          setResults([]);
+          saveResults([]);
+        }}
       />
     );
 

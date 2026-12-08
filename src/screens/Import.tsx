@@ -9,12 +9,13 @@ interface Props {
   onOpen: (p: Paper) => void;
   onViewResult: (r: Result) => void;
   onDeleteResult: (id: string) => void;
+  onClearAllResults: () => void;
 }
 
 const fmtDate = (t: number) =>
   new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
-export default function Import({ papers, results, onPapers, onOpen, onViewResult, onDeleteResult }: Props) {
+export default function Import({ papers, results, onPapers, onOpen, onViewResult, onDeleteResult, onClearAllResults }: Props) {
   const [text, setText] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
   const [warnings, setWarnings] = useState<string[]>([]);
@@ -81,7 +82,20 @@ export default function Import({ papers, results, onPapers, onOpen, onViewResult
 
       {papers.length > 0 && (
         <section className="list">
-          <h2>Saved papers</h2>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+            <h2>Saved papers</h2>
+            <button
+              className="btn sm"
+              style={{ background: '#dc2626', color: 'white', borderColor: '#dc2626' }}
+              onClick={() => {
+                if (confirm(`Delete all ${papers.length} saved papers? This action cannot be undone.`)) {
+                  onPapers([]);
+                }
+              }}
+            >
+              🗑️ Clear All
+            </button>
+          </div>
           {papers.map((p) => {
             const attempts = results.filter((r) => r.paperId === p.id).length;
             return (
@@ -106,7 +120,20 @@ export default function Import({ papers, results, onPapers, onOpen, onViewResult
 
       {results.length > 0 && (
         <section className="list">
-          <h2>Past attempts</h2>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+            <h2>Past attempts</h2>
+            <button
+              className="btn sm"
+              style={{ background: '#dc2626', color: 'white', borderColor: '#dc2626' }}
+              onClick={() => {
+                if (confirm(`Delete all ${results.length} past attempts? This action cannot be undone.`)) {
+                  onClearAllResults();
+                }
+              }}
+            >
+              🗑️ Clear All
+            </button>
+          </div>
           {results.map((r) => (
             <div className="item" key={r.id}>
               <div className="item-main" onClick={() => onViewResult(r)}>
