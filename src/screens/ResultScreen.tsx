@@ -229,26 +229,40 @@ export default function ResultScreen({ result: r, onHome, onRetake }: Props) {
         <p className="eyebrow">Result</p>
         <h1>{r.paperTitle}</h1>
 
-        <div className="hero">
-          <div className="big">
-            <span className="num">{+r.score.toFixed(2)}</span>
-            <span className="of">/ {r.maxScore}</span>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: '1.5rem', alignItems: 'start' }} className="result-layout">
+          <div>
+            <div className="hero">
+              <div className="big">
+                <span className="num">{+r.score.toFixed(2)}</span>
+                <span className="of">/ {r.maxScore}</span>
+              </div>
+              <div className="bar"><i style={{ width: `${pct}%` }} /></div>
+              <div className="hero-sub">{pct}% · {mmss(r.durationUsedSecs)} of {p.durationMins} min</div>
+            </div>
+
+            <div className="stat-grid">
+              <div className="stat"><span>Correct</span><b>{r.correct}</b><em>+{+(r.correct * p.marksCorrect).toFixed(2)}</em></div>
+              <div className="stat"><span>Wrong</span><b>{r.wrong}</b><em>−{+(r.wrong * p.marksWrong).toFixed(2)}</em></div>
+              <div className="stat"><span>Skipped</span><b>{r.skipped}</b><em>0</em></div>
+              <div className="stat"><span>Accuracy</span><b>{accuracy}%</b><em>{attempted}/{total} attempted</em></div>
+            </div>
           </div>
-          <div className="bar"><i style={{ width: `${pct}%` }} /></div>
-          <div className="hero-sub">{pct}% · {mmss(r.durationUsedSecs)} of {p.durationMins} min</div>
+
+          <div style={{ padding: '1.5rem', background: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', position: 'sticky', top: '1rem' }}>
+            <h3 style={{ textAlign: 'center', marginBottom: '1rem', fontSize: '0.95rem', color: '#1f2937', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Performance</h3>
+            <div style={{ maxWidth: '280px', margin: '0 auto' }}>
+              <Pie data={chartData} options={chartOptions} />
+            </div>
+          </div>
         </div>
 
-        <div className="stat-grid">
-          <div className="stat"><span>Correct</span><b>{r.correct}</b><em>+{+(r.correct * p.marksCorrect).toFixed(2)}</em></div>
-          <div className="stat"><span>Wrong</span><b>{r.wrong}</b><em>−{+(r.wrong * p.marksWrong).toFixed(2)}</em></div>
-          <div className="stat"><span>Skipped</span><b>{r.skipped}</b><em>0</em></div>
-          <div className="stat"><span>Accuracy</span><b>{accuracy}%</b><em>{attempted}/{total} attempted</em></div>
-        </div>
-
-        <div style={{ maxWidth: '400px', margin: '2rem auto', padding: '1.5rem', background: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
-          <h3 style={{ textAlign: 'center', marginBottom: '1rem', fontSize: '1.1rem', color: '#1f2937' }}>Performance Distribution</h3>
-          <Pie data={chartData} options={chartOptions} />
-        </div>
+        <style>{`
+          @media (max-width: 1024px) {
+            .result-layout {
+              grid-template-columns: 1fr !important;
+            }
+          }
+        `}</style>
 
         <div className="filters">
           {(["all", "correct", "wrong", "skipped"] as Filter[]).map((f) => (
