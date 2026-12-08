@@ -1,6 +1,11 @@
 import { useState } from "react";
 import jsPDF from "jspdf";
+import { Pie } from "react-chartjs-2";
+import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
 import type { Result } from "../types";
+
+// Register Chart.js components
+ChartJS.register(ArcElement, Tooltip, Legend);
 
 interface Props { result: Result; onHome: () => void; onRetake: () => void; }
 
@@ -148,6 +153,67 @@ export default function ResultScreen({ result: r, onHome, onRetake }: Props) {
     })
     .filter((x) => filter === "all" || x.kind === filter);
 
+  // Chart data
+  const chartData = {
+    labels: ['Correct', 'Wrong', 'Skipped'],
+    datasets: [
+      {
+        data: [r.correct, r.wrong, r.skipped],
+        backgroundColor: [
+          'rgba(34, 197, 94, 0.8)',  // Green for correct
+          'rgba(239, 68, 68, 0.8)',   // Red for wrong
+          'rgba(156, 163, 175, 0.8)', // Gray for skipped
+        ],
+        borderColor: [
+          'rgba(34, 197, 94, 1)',
+          'rgba(239, 68, 68, 1)',
+          'rgba(156, 163, 175, 1)',
+        ],
+        borderWidth: 2,
+      },
+    ],
+  };
+
+  const chartOptions = {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: {
+      legend: {
+        position: 'bottom' as const,
+        labels: {
+          padding: 15,
+          font: {
+            size: 13,
+            family: "'Inter', system-ui, sans-serif",
+          },
+          color: '#1f2937',
+          usePointStyle: true,
+          pointStyle: 'circle',
+        },
+      },
+      tooltip: {
+        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+        padding: 12,
+        titleFont: {
+          size: 14,
+          family: "'Inter', system-ui, sans-serif",
+        },
+        bodyFont: {
+          size: 13,
+          family: "'Inter', system-ui, sans-serif",
+        },
+        callbacks: {
+          label: function(context: any) {
+            const label = context.label || '';
+            const value = context.parsed || 0;
+            const percentage = ((value / total) * 100).toFixed(1);
+            return `${label}: ${value} (${percentage}%)`;
+          }
+        }
+      },
+    },
+  };
+
   return (
     <div className="page">
       <header className="top">
@@ -177,6 +243,11 @@ export default function ResultScreen({ result: r, onHome, onRetake }: Props) {
           <div className="stat"><span>Wrong</span><b>{r.wrong}</b><em>−{+(r.wrong * p.marksWrong).toFixed(2)}</em></div>
           <div className="stat"><span>Skipped</span><b>{r.skipped}</b><em>0</em></div>
           <div className="stat"><span>Accuracy</span><b>{accuracy}%</b><em>{attempted}/{total} attempted</em></div>
+        </div>
+
+        <div style={{ maxWidth: '400px', margin: '2rem auto', padding: '1.5rem', background: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)' }}>
+          <h3 style={{ textAlign: 'center', marginBottom: '1rem', fontSize: '1.1rem', color: '#1f2937' }}>Performance Distribution</h3>
+          <Pie data={chartData} options={chartOptions} />
         </div>
 
         <div className="filters">
